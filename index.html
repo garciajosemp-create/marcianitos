@@ -33,7 +33,7 @@ input,select{width:100%;padding:14px;font-size:18px;border:2px solid #ddd;border
 <select id="pago"><option value="">Forma de pago</option><option>Efectivo</option><option>Transferencia</option></select>
 <div id="total"></div><div id="msg"></div>
 <button id="send">Enviar pedido por WhatsApp</button>
-</main>
+<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 4</div></main>
 <script>
 // === Datos tomados de las imágenes de la dueña ===
 const WHATSAPP="56966672336"; // número de prueba; cambiar por el de la vendedora al entregar
@@ -51,11 +51,11 @@ const money=n=>"$"+n.toLocaleString("es-CL");
 $("#aviso").innerHTML="<b>Pedido mínimo: 50 marcianitos</b> y <b>mínimo 4 por cada sabor</b> (en los de agua no hay mínimo por sabor)<br>Agua "+money(PRECIO.agua)+" · Crema "+money(PRECIO.crema)+" · Especiales "+money(PRECIO.esp)+" c/u"
  ;
 function fila(x){const d=document.createElement("div");d.className="card";d.dataset.t=x.t;
- d.innerHTML=`<div><b>${x.n}</b><small>${money(PRECIO[x.t])} c/u</small></div><div class="q"><button>−</button><span id="q-${x.id}">0</span><button>+</button></div>`;
- const [m,mas]=d.querySelectorAll("button");
- m.onclick=()=>cambiar(x.id,-1);mas.onclick=()=>cambiar(x.id,1);$("#lista").append(d)}
+ d.innerHTML=`<div><b>${x.n}</b><small>${money(PRECIO[x.t])} c/u</small></div><div class="q"><button>−</button><span>0</span><button>+</button></div>`;
+ const [m,mas]=d.querySelectorAll("button"),sp=d.querySelector("span");
+ m.onclick=()=>cambiar(x.id,-1,sp);mas.onclick=()=>cambiar(x.id,1,sp);$("#lista").append(d)}
 PRODUCTOS.forEach(fila);
-function cambiar(id,d){const c=cant[id]||0;const p=id.startsWith("agua")?1:PASO;cant[id]=d>0?(c?c+1:p):(c<=p?0:c-1);$("#q-"+id).textContent=cant[id];calc()}
+function cambiar(id,d,sp){const c=cant[id]||0;const p=id.startsWith("agua")?1:PASO;cant[id]=d>0?(c?c+1:p):(c<=p?0:c-1);sp.textContent=cant[id];calc()}
 function calc(){const c={agua:0,crema:0,esp:0};PRODUCTOS.forEach(x=>c[x.t]+=cant[x.id]||0);
  const u=c.agua+c.crema+c.esp,t=c.agua*PRECIO.agua+c.crema*PRECIO.crema+c.esp*PRECIO.esp;
  $("#total").innerHTML=u+" marcianitos · Total "+money(t);
