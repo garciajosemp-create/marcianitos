@@ -41,7 +41,7 @@ const PASO=4; // mínimo 4 unidades por sabor
 const MINIMO=50; // mínimo de unidades por pedido
 const PRECIO={agua:1100,crema:1200,esp:1300};
 const TIPO={agua:"agua",crema:"crema",esp:"especial"};
-const L=(t,a)=>a.split(",").map(n=>({id:t+"-"+n,n:n.trim(),t}));
+const L=(t,a)=>a.split(",").map((n,i)=>({id:t+"-"+i,n:n.trim(),t}));
 const PRODUCTOS=[
  ...L("agua","Uva,Frutilla,Maracuyá,Naranja,Limón,Ananá"),
  ...L("crema","Chocolate,Frutilla,Uva,Dulce de leche,Vainilla"),
