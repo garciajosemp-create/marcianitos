@@ -34,10 +34,10 @@ input,select{width:100%;padding:14px;font-size:18px;border:2px solid #ddd;border
 <select id="pago"><option value="">Forma de pago</option><option>Efectivo</option><option>Transferencia</option></select>
 <div id="total"></div><div id="msg"></div>
 <button id="send">Enviar pedido por WhatsApp</button>
-<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 10</div></main>
+<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 11</div></main>
 <script>
 // === Datos tomados de las imágenes de la dueña ===
-const WHATSAPP="56966672336"; // número de prueba; cambiar por el de la vendedora al entregar
+const HOJA="https://script.google.com/macros/s/AKfycbwmHOEaxSnnUnJY3USHrfrSDrvehyO4g30L7QamJbrxZoym7IBdCkZ4pqX6oBk545cT/exec";const WHATSAPP="56966672336"; // número de prueba; cambiar por el de la vendedora al entregar
 const PASO=4; // mínimo 4 unidades por sabor
 const MINIMO=50; // mínimo de unidades por pedido
 const PRECIO={agua:1100,crema:1200,esp:1300,coctel:1500};
@@ -94,6 +94,8 @@ $("#send").onclick=()=>{const{t,u,c,m}=calc(),v=id=>$("#"+id).value.trim(),tel=v
   if(f.length){const n=f.reduce((s,x)=>s+cant[x.id],0);l.push(`*MARCIANITOS ${TIPO[t].toUpperCase()}*\n`+f.map(x=>`• ${cant[x.id]} ${x.n}`).join("\n")+(m&&t!="coctel"?`\n${n} unidades`:`\n${n} unidades × ${money(PRECIO[t])} = ${money(n*PRECIO[t])}`))}});
  const txt=`🍦 NUEVO PEDIDO\n\nNombre: ${v("nombre")}\nTeléfono: ${tel}\nRecibe: ${$("#envio").selectedOptions[0].text}${ret?"":`\nBarrio: ${v("barrio")}\nCalle y altura: ${v("calle")}\nEntre calles: ${v("entre")}${mapa?"\nUbicación: "+mapa:""}`}\nForma de pago: ${v("pago")}\n\n${m?"*"+m.n.toUpperCase()+"*"+(m.regalo?" 🎁 +"+m.regalo+" de regalo, envío gratis":"")+"\n\n":""}${l.join("\n\n")}\n\nTOTAL A PAGAR: ${money(t)}`;
  const h=JSON.parse(localStorage.pedidos||"[]");h.push({f:new Date().toISOString(),txt});localStorage.pedidos=JSON.stringify(h);
+ const por=t=>PRODUCTOS.filter(x=>x.t==t&&cant[x.id]).map(x=>cant[x.id]+" "+x.n).join("\n");
+ try{fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",nombre:v("nombre"),tel,recibe:$("#envio").selectedOptions[0].text,barrio:ret?"":v("barrio"),calle:ret?"":v("calle"),entre:ret?"":v("entre"),ubicacion:mapa,pago:v("pago"),combo:m?m.n:"Libre",agua:por("agua"),crema:por("crema"),esp:por("esp"),coctel:por("coctel"),total:t,mensaje:txt})})}catch(x){}
  const l2=document.createElement("a");l2.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(txt);l2.target="_blank";l2.rel="noopener";document.body.append(l2);l2.click();l2.remove()}
 function ver(t){document.querySelectorAll("#lista .card").forEach(c=>c.style.display=c.dataset.t==t?"":"none");
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==t))}
