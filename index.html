@@ -62,7 +62,7 @@ function fila(x){const d=document.createElement("div");d.className="card";d.data
 PRODUCTOS.forEach(fila);
 function cambiar(id,d,sp){const c=cant[id]||0,t=id.split("-")[0],p=t=="agua"?1:PASO;const n=d>0?(c?c+1:p):(c<=p?0:c-1);
  if(modo!="libre"&&d>0){const q=cuota(COMBOS.find(x=>x.k==modo))[t],falta=q-sumas()[t];
-  if(n-c>falta){$("#msg").textContent=q==0?"Este combo no incluye de "+TIPO[t]:falta<=0?"Ya completaste los de "+TIPO[t]+" de este combo ("+q+")":"Te quedan solo "+falta+" de "+TIPO[t]+". Súmalos a un sabor que ya elegiste.";return}}
+  if(n-c>falta){$("#msg").textContent=q==0?"Este combo no incluye marcianitos de "+TIPO[t]:falta<=0?"Ya completaste los de "+TIPO[t]+" de este combo ("+q+")":"Te quedan solo "+falta+" de "+TIPO[t]+". Súmalos a un sabor que ya elegiste.";return}}
  $("#msg").textContent="";cant[id]=n;sp.textContent=n;calc()}
 function calc(){const c=sumas(),u=c.agua+c.crema+c.esp,m=COMBOS.find(x=>x.k==modo);
  let t=c.agua*PRECIO.agua+c.crema*PRECIO.crema+c.esp*PRECIO.esp,extra="";
