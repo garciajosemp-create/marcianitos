@@ -27,13 +27,13 @@ input,select{width:100%;padding:14px;font-size:18px;border:2px solid #ddd;border
 <div id="dirbox"><input id="barrio" placeholder="Barrio o sector">
 <input id="calle" placeholder="Calle y altura">
 <input id="entre" placeholder="Entre qué calles">
-<button type="button" id="ubi" style="width:100%;margin:6px 0;padding:12px 2px;font-size:16px;border:2px solid #e91e8c;border-radius:12px;background:#fff;color:#e91e8c;font-weight:bold">📍 Compartir mi ubicación (Google Maps)</button>
+<button type="button" id="ubi" style="width:100%;margin:6px 0;padding:12px 2px;font-size:16px;border:2px solid #e91e8c;border-radius:12px;background:#fff;color:#e91e8c;font-weight:bold">📍 Compartir mi ubicación (opcional)</button>
 <div id="ubiok" style="text-align:center;color:#25a244"></div></div>
 <div id="envinfo" style="text-align:center;color:#555"></div>
 <select id="pago"><option value="">Forma de pago</option><option>Efectivo</option><option>Transferencia</option></select>
 <div id="total"></div><div id="msg"></div>
 <button id="send">Enviar pedido por WhatsApp</button>
-<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 6</div></main>
+<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 7</div></main>
 <script>
 // === Datos tomados de las imágenes de la dueña ===
 const WHATSAPP="56966672336"; // número de prueba; cambiar por el de la vendedora al entregar
@@ -64,10 +64,10 @@ let mapa="";
 $("#envio").onchange=()=>{const e=$("#envio").value;$("#dirbox").style.display=e=="ret"?"none":"";
  $("#envinfo").textContent=e=="ret"?"Te enviaremos la dirección de retiro por WhatsApp":e=="paq"||e=="uber"?"Coordinaremos el costo y la forma contigo por WhatsApp":""};
 $("#ubi").onclick=()=>{const o=$("#ubiok");o.style.color="#555";
- if(!navigator.geolocation){o.style.color="#c00";o.textContent="Tu navegador no permite compartir ubicación. No pasa nada: escribe tu dirección.";return}
+ if(!navigator.geolocation){o.textContent="Tu celular no permite compartir ubicación. No es necesario, sigue con tu dirección.";return}
  o.textContent="Buscando tu ubicación… acepta el permiso si te lo pide";
  navigator.geolocation.getCurrentPosition(p=>{mapa="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;o.style.color="#25a244";o.textContent="✅ Ubicación guardada"},
-  e=>{o.style.color="#c00";o.textContent=e.code==1?"No diste permiso de ubicación. No pasa nada: escribe tu dirección.":"No pudimos tomar la ubicación. No pasa nada: escribe tu dirección."},{timeout:12000,enableHighAccuracy:true})};
+  e=>{o.style.color="#555";o.textContent="No se compartió la ubicación. No es necesario, sigue con tu dirección y envía tu pedido."},{timeout:12000,enableHighAccuracy:true})};
 $("#send").onclick=()=>{const{t,u}=calc(),v=id=>$("#"+id).value.trim(),tel=v("tel");
  const err=s=>$("#msg").textContent=s;
  if(!u)return err("Elige al menos un sabor");
