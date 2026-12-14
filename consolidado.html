@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consolidado de pedidos</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff0f6;margin:0;color:#333}
+header{background:#e91e8c;color:#fff;padding:14px;text-align:center;font-size:20px;font-weight:bold}
+main{max-width:640px;margin:auto;padding:12px}
+input,button{font-size:16px;padding:10px;border-radius:10px;border:1px solid #ccc}
+button{background:#e91e8c;color:#fff;border:0;font-weight:bold}
+.card{background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 4px #0002}
+.card.ok{background:#e6f7ea;opacity:.8}
+.sec{margin-top:8px;font-weight:bold;color:#e91e8c}
+.it{padding:8px 4px;border-bottom:1px solid #eee;font-size:17px}
+.it.t{text-decoration:line-through;color:#999}
+small{color:#666}
+#res{background:#fff;border-radius:14px;padding:12px;margin:12px 0}
+.row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}
+</style></head><body>
+<header>🍦 Consolidado de pedidos</header>
+<main>
+<div id="login"><p>Escribe la clave:</p><div class="row"><input id="pin" type="password" placeholder="Clave"><button id="entrar">Entrar</button></div></div>
+<div id="app" style="display:none">
+<div class="row"><input id="fecha" type="date"><button id="act">Actualizar</button></div>
+<div id="res"></div><div id="lista"></div>
+</div>
+<div id="err" style="color:#c00"></div>
+</main>
+<script>
+const HOJA="https://script.google.com/macros/s/AKfycbwmHOEaxSnnUnJY3USHrfrSDrvehyO4g30L7QamJbrxZoym7IBdCkZ4pqX6oBk545cT/exec";
+const $=s=>document.querySelector(s);let pin=localStorage.chetoPin||"",datos=[];
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+$("#fecha").value=hoy();
+const lineas=t=>t?t.split("\n").filter(Boolean):[];
+async function cargar(){$("#err").textContent="Cargando…";
+ try{const r=await fetch(HOJA+"?pin="+encodeURIComponent(pin)+"&fecha="+$("#fecha").value),j=await r.json();
+  if(j.error){localStorage.removeItem("chetoPin");$("#login").style.display="";$("#app").style.display="none";$("#err").textContent="Clave incorrecta";return}
+  localStorage.chetoPin=pin;datos=j.pedidos;$("#login").style.display="none";$("#app").style.display="";$("#err").textContent="";pintar()}
+ catch(e){$("#err").textContent="No se pudo cargar. Revisa tu internet."}}
+function guardar(p){fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"estado",fila:p.fila,listo:p.listo,tachados:p.tachados})})}
+function pintar(){
+ const tot={},TIT={agua:"💧 AGUA",crema:"🥛 CREMA",esp:"⭐ ESPECIALES",coctel:"🍹 CÓCTEL"};let u=0,m=0;
+ datos.forEach(p=>{m+=Number(String(p.total).replace(/\D/g,""))||0;["agua","crema","esp","coctel"].forEach(t=>lineas(p[t]).forEach(l=>{const x=l.match(/^(\d+)\s+(.*)/);if(x){tot[t+"|"+x[2]]=(tot[t+"|"+x[2]]||0)+ +x[1];u+= +x[1]}}))});
+ let h="<b>"+datos.length+" pedidos · "+u+" marcianitos · $"+m.toLocaleString("es-CL")+"</b><br><small>Lo que hay que preparar:</small>";
+ ["agua","crema","esp","coctel"].forEach(t=>{const k=Object.keys(tot).filter(x=>x.startsWith(t+"|"));if(k.length)h+="<div class=sec>"+TIT[t]+"</div>"+k.map(x=>"<div>"+tot[x]+" "+x.split("|")[1]+"</div>").join("")});
+ $("#res").innerHTML=datos.length?h:"No hay pedidos en esta fecha.";
+ const L=$("#lista");L.innerHTML="";
+ [...datos].sort((a,b)=>a.listo-b.listo).forEach(p=>{
+  const c=document.createElement("div");c.className="card"+(p.listo?" ok":"");
+  const tach=(p.tachados||"").split("|");
+  let h="<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
+  ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'>"+esc(x)+"</div>").join("")});
+  h+="<div class=row><button style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
+  c.innerHTML=h;
+  c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
+  c.querySelector("button").onclick=()=>{p.listo=!p.listo;guardar(p);pintar()};
+  L.append(c)})}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("#entrar").onclick=()=>{pin=$("#pin").value.trim();cargar()};$("#act").onclick=cargar;$("#fecha").onchange=cargar;
+if(pin)cargar();
+</script></body></html>
