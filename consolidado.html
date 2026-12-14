@@ -10,8 +10,10 @@ button{background:#e91e8c;color:#fff;border:0;font-weight:bold}
 .card{background:#fff;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 4px #0002}
 .card.ok{background:#e6f7ea;opacity:.8}
 .sec{margin-top:8px;font-weight:bold;color:#e91e8c}
-.it{padding:8px 4px;border-bottom:1px solid #eee;font-size:17px}
+.it{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer}
+.bx{flex:none;width:24px;height:24px;border:2px solid #555;border-radius:5px;box-sizing:border-box;text-align:center;line-height:20px;font-size:18px;color:#555}
 .it.t{text-decoration:line-through;color:#999}
+.it.t .bx{border-color:#999;color:#999}
 small{color:#666}
 #res{background:#fff;border-radius:14px;padding:12px;margin:12px 0}
 .row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}
@@ -48,7 +50,7 @@ function pintar(){
   const c=document.createElement("div");c.className="card"+(p.listo?" ok":"");
   const tach=(p.tachados||"").split("|");
   let h="<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
-  ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'>"+esc(x)+"</div>").join("")});
+  ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'><span class=bx>"+(tach.includes(t+x)?"✓":"")+"</span><span>"+esc(x)+"</span></div>").join("")});
   h+="<div class=row><button style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
