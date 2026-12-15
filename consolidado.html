@@ -15,6 +15,8 @@ button{background:#e91e8c;color:#fff;border:0;font-weight:bold}
 .it.t{text-decoration:line-through;color:#999}
 .it.t .bx{border-color:#999;color:#999}
 small{color:#666}
+.cf{background:#25a244;flex:1}
+.fe{flex:1}
 .nota{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:10px;background:#fffbe6}
 #res{background:#fff;border-radius:14px;padding:12px;margin:12px 0}
 .row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}
@@ -58,9 +60,14 @@ function pintar(){
   let h="<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
   ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'><span class=bx>"+(tach.includes(t+x)?"✓":"")+"</span><span>"+esc(x)+"</span></div>").join("")});
   h+="<textarea class=nota rows=2 placeholder='📝 Nota (ej: pidió 10 de frutilla, mandé 5 de frutilla y 5 de pera)'>"+esc(p.nota||"")+"</textarea>";
+  h+="<div class=row><input type=date class=fe><button class=cf>📅 Confirmar fecha</button></div><small class=fm></small>";
   h+="<div class=row><button style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
+  c.querySelector(".cf").onclick=()=>{const f=c.querySelector(".fe").value,m=c.querySelector(".fm");if(!f){m.textContent="Elige primero la fecha de entrega";return}m.textContent="";
+   const d=new Date(f+"T12:00:00"),t=d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});let n=String(p.tel).replace(/\D/g,"");if(n.length==9&&n[0]=="9")n="56"+n;
+   const x="Hola "+p.nombre.split(" ")[0]+", te confirmamos que tu pedido de Heladitos Chetos será entregado el "+t+". ¡Gracias por tu compra! 🍦";
+   const l=document.createElement("a");l.href="https://wa.me/"+n+"?text="+encodeURIComponent(x);l.target="_blank";l.rel="noopener";document.body.append(l);l.click();l.remove()};
   const na=c.querySelector(".nota");if(na)na.onchange=()=>{p.nota=na.value;guardar(p)};
   c.querySelector("button").onclick=()=>{p.listo=!p.listo;guardar(p);pintar()};
   L.append(c)})}
