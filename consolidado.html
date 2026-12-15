@@ -20,6 +20,9 @@ small{color:#666}
 .si{background:#c62828}
 .no{background:#777}
 .rz{font-size:14px}
+.fp{background:#e3f2fd;color:#0d47a1;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:15px}
+.lis,.ent{flex:1;background:#fff;color:#2e7d32;border:2px solid #2e7d32}
+.lis.on,.ent.on{background:#2e7d32;color:#fff}
 .fe{flex:1}
 .nota{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:10px;background:#fffbe6}
 #res{background:#fff;border-radius:14px;padding:12px;margin:12px 0}
@@ -29,7 +32,8 @@ small{color:#666}
 <main>
 <div id="login"><p>Escribe la clave:</p><div class="row"><input id="pin" type="password" placeholder="Clave"><button id="entrar">Entrar</button></div></div>
 <div id="app" style="display:none">
-<div class="row"><input id="fecha" type="date"><button id="act">Actualizar</button></div>
+<div class="row"><select id="vista" style="flex:1;font-size:16px;padding:10px;border-radius:10px"><option value="pendientes">Pendientes (todos los no entregados)</option><option value="dia">Pedidos de un día</option></select></div>
+<div class="row" id="frow" style="display:none"><input id="fecha" type="date"></div><div class="row"><button id="act" style="flex:1">Actualizar</button></div>
 <div id="res"></div><div id="lista"></div>
 </div>
 <div id="err" style="color:#c00"></div>
@@ -44,28 +48,29 @@ const DEMO=location.search.includes("demo");
 const FAKE=[
 {fila:2,hora:"2026-12-14 09:10",nombre:"María González",tel:"+56911111111",recibe:"Entrega a domicilio",barrio:"Centro",calle:"Calle 123",entre:"A y B",pago:"Efectivo",combo:"Libre",total:"61000",agua:"20 Uva\n10 Frutilla",crema:"10 Chocolate\n10 Vainilla",esp:"",coctel:"",listo:false,tachados:""},
 {fila:3,hora:"2026-12-14 10:25",nombre:"Pedro Rojas",tel:"+56922222222",recibe:"Retiro",barrio:"",calle:"",entre:"",pago:"Transferencia",combo:"Combo 1",total:"61000",agua:"10 Naranja",crema:"20 Dulce de leche",esp:"20 Oreo",coctel:"",listo:false,tachados:""},
-{fila:4,hora:"2026-12-14 11:40",nombre:"Paul Soto",tel:"+56933333333",recibe:"Entrega a domicilio",barrio:"Norte",calle:"Av. Sur 456",entre:"C y D",pago:"Efectivo",combo:"Combo 2",total:"64000",agua:"",crema:"25 Chocolate",esp:"25 Nutella",coctel:"2 Daiquiri de frutilla (vodka con gomitas)",listo:false,tachados:""}];
+{fila:4,hora:"2026-12-14 11:40",nombre:"Paul Soto",tel:"+56933333333",recibe:"Entrega a domicilio",barrio:"Norte",calle:"Av. Sur 456",entre:"C y D",pago:"Efectivo",combo:"Combo 2",total:"64000",agua:"",crema:"25 Chocolate",esp:"25 Nutella",coctel:"2 Daiquiri de frutilla (vodka con gomitas)",listo:true,tachados:"",fechaEnt:"2026-12-18",envio:"3000"}];
 async function cargar(){if(DEMO){datos=FAKE;$("#login").style.display="none";$("#app").style.display="";$("#err").textContent="EJEMPLO con datos inventados";pintar();return}$("#err").textContent="Cargando…";
- try{const r=await fetch(HOJA+"?pin="+encodeURIComponent(pin)+"&fecha="+$("#fecha").value),j=await r.json();
+ try{const r=await fetch(HOJA+"?pin="+encodeURIComponent(pin)+"&fecha="+$("#fecha").value+"&vista="+$("#vista").value),j=await r.json();
   if(j.error){localStorage.removeItem("chetoPin");$("#login").style.display="";$("#app").style.display="none";$("#err").textContent="Clave incorrecta";return}
   localStorage.chetoPin=pin;datos=j.pedidos;$("#login").style.display="none";$("#app").style.display="";$("#err").textContent="";pintar()}
  catch(e){$("#err").textContent="No se pudo cargar. Revisa tu internet."}}
-function guardar(p){if(DEMO)return;fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"estado",fila:p.fila,listo:p.listo,tachados:p.tachados,nota:p.nota||""})})}
+function guardar(p){if(DEMO)return;fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"estado",fila:p.fila,listo:p.listo,tachados:p.tachados,nota:p.nota||"",entregado:!!p.entregado,fechaEnt:p.fechaEnt||"",envio:p.envio||""})})}
 function pintar(){
  const tot={},TIT={agua:"💧 AGUA",crema:"🥛 CREMA",esp:"⭐ ESPECIALES",coctel:"🍹 CÓCTEL"};let u=0,m=0;
  datos.forEach(p=>{m+=Number(String(p.total).replace(/\D/g,""))||0;["agua","crema","esp","coctel"].forEach(t=>lineas(p[t]).forEach(l=>{const x=l.match(/^(\d+)\s+(.*)/);if(x){tot[t+"|"+x[2]]=(tot[t+"|"+x[2]]||0)+ +x[1];u+= +x[1]}}))});
  let h="<b>"+datos.length+" pedidos · "+u+" marcianitos · $"+m.toLocaleString("es-CL")+"</b><br><small>Lo que hay que preparar:</small>";
  ["agua","crema","esp","coctel"].forEach(t=>{const k=Object.keys(tot).filter(x=>x.startsWith(t+"|"));if(k.length)h+="<div class=sec>"+TIT[t]+"</div>"+k.map(x=>"<div>"+tot[x]+" "+x.split("|")[1]+"</div>").join("")});
- $("#res").innerHTML=datos.length?h:"No hay pedidos en esta fecha.";
+ $("#res").innerHTML=datos.length?"<b>📦 "+datos.filter(x=>x.listo).length+" armados · 🚚 "+datos.filter(x=>x.entregado).length+" entregados</b> de "+datos.length+" pedidos<br><br>"+h:"No hay pedidos.";
  const L=$("#lista");L.innerHTML="";
- [...datos].sort((a,b)=>a.listo-b.listo).forEach(p=>{
-  const c=document.createElement("div");c.className="card"+(p.listo?" ok":"");
+ [...datos].sort((a,b)=>(a.entregado?1:0)-(b.entregado?1:0)||(a.fechaEnt||"9999").localeCompare(b.fechaEnt||"9999")||(a.listo?1:0)-(b.listo?1:0)).forEach(p=>{
+  const c=document.createElement("div");c.className="card"+(p.entregado?" ok":"");
   const tach=(p.tachados||"").split("|");
-  let h="<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
+  const fp=p.fechaEnt?new Date(p.fechaEnt+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"}):"";
+  let h=(p.fechaEnt?"<div class=fp>📅 Entrega pactada: <b>"+esc(fp)+"</b>"+(Number(p.envio)?" · Envío $"+Number(p.envio).toLocaleString("es-CL"):"")+"</div>":"<div class=fp style='background:#eee;color:#777'>Sin fecha pactada</div>")+"<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
   ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'><span class=bx>"+(tach.includes(t+x)?"✓":"")+"</span><span>"+esc(x)+"</span></div>").join("")});
   h+="<textarea class=nota rows=2 placeholder='📝 Nota (ej: pidió 10 de frutilla, mandé 5 de frutilla y 5 de pera)'>"+esc(p.nota||"")+"</textarea>";
-  h+="<div class=row><input type=date class=fe></div><div class=row><input type=number inputmode=numeric min=0 class=en placeholder='Costo de envío $ (opcional)'><button class=cf>📅 Confirmar fecha</button></div><small class=fm></small>";
-  h+="<div class=row><button class=lis style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
+  h+="<div class=row><input type=date class=fe value='"+esc(p.fechaEnt||"")+"'></div><div class=row><input type=number inputmode=numeric min=0 class=en value='"+esc(p.envio||"")+"' placeholder='Costo de envío $ (opcional)'><button class=cf>📅 Confirmar fecha</button></div><small class=fm></small>";
+  h+="<div class=row><button class='lis"+(p.listo?" on":"")+"'>📦 Pedido armado"+(p.listo?" ✓":"")+"</button><button class='ent"+(p.entregado?" on":"")+"'>🚚 Pedido entregado"+(p.entregado?" ✓":"")+"</button></div>";
   if(!DEMO||1)h+="<div class='row rz'><button class=rej>🗑 Rechazar pedido</button></div>";
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
@@ -73,13 +78,15 @@ function pintar(){
    const d=new Date(f+"T12:00:00"),t=d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});let n=String(p.tel).replace(/\D/g,"");if(n.length==9&&n[0]=="9")n="56"+n;
    const en=Number(c.querySelector(".en").value)||0,tp=Number(String(p.total).replace(/\D/g,""))||0,$$=v=>"$"+v.toLocaleString("es-CL");
    const x="Hola "+p.nombre.split(" ")[0]+", te confirmamos que tu pedido de Heladitos Chetos será entregado el "+t+"."+(en?"\n\nPedido: "+$$(tp)+"\nEnvío: "+$$(en)+"\nTotal a pagar: "+$$(tp+en):"")+"\n\n¡Gracias por tu compra! 🍦";
-   const l=document.createElement("a");l.href="https://wa.me/"+n+"?text="+encodeURIComponent(x);l.target="_blank";l.rel="noopener";document.body.append(l);l.click();l.remove()};
+   p.fechaEnt=f;p.envio=en||"";guardar(p);
+   const l=document.createElement("a");l.href="https://wa.me/"+n+"?text="+encodeURIComponent(x);l.target="_blank";l.rel="noopener";document.body.append(l);l.click();l.remove();pintar()};
   const na=c.querySelector(".nota");if(na)na.onchange=()=>{p.nota=na.value;guardar(p)};
   c.querySelector(".rej").onclick=()=>{const z=c.querySelector(".rz");z.innerHTML="<span style='flex:1;align-self:center'>¿Rechazar el pedido de "+esc(p.nombre)+"? Desaparece del consolidado.</span><button class=si>Sí, rechazar</button><button class=no>Cancelar</button>";
    z.querySelector(".no").onclick=pintar;z.querySelector(".si").onclick=()=>{if(!DEMO)fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"rechazar",fila:p.fila})});datos=datos.filter(x=>x!==p);pintar()}};
   c.querySelector(".lis").onclick=()=>{p.listo=!p.listo;guardar(p);pintar()};
+  c.querySelector(".ent").onclick=()=>{p.entregado=!p.entregado;if(p.entregado)p.listo=true;guardar(p);pintar()};
   L.append(c)})}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#entrar").onclick=()=>{pin=$("#pin").value.trim();cargar()};$("#act").onclick=cargar;$("#fecha").onchange=cargar;
+$("#entrar").onclick=()=>{pin=$("#pin").value.trim();cargar()};$("#act").onclick=cargar;$("#vista").onchange=()=>{$("#frow").style.display=$("#vista").value=="dia"?"":"none";cargar()};$("#fecha").onchange=cargar;
 if(pin||DEMO)cargar();
 </script></body></html>
