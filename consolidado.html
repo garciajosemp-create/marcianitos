@@ -44,7 +44,7 @@ async function cargar(){if(DEMO){datos=FAKE;$("#login").style.display="none";$("
   if(j.error){localStorage.removeItem("chetoPin");$("#login").style.display="";$("#app").style.display="none";$("#err").textContent="Clave incorrecta";return}
   localStorage.chetoPin=pin;datos=j.pedidos;$("#login").style.display="none";$("#app").style.display="";$("#err").textContent="";pintar()}
  catch(e){$("#err").textContent="No se pudo cargar. Revisa tu internet."}}
-function guardar(p){if(DEMO)return;fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"estado",fila:p.fila,listo:p.listo,tachados:p.tachados})})}
+function guardar(p){if(DEMO)return;fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"estado",fila:p.fila,listo:p.listo,tachados:p.tachados,nota:p.nota||""})})}
 function pintar(){
  const tot={},TIT={agua:"💧 AGUA",crema:"🥛 CREMA",esp:"⭐ ESPECIALES",coctel:"🍹 CÓCTEL"};let u=0,m=0;
  datos.forEach(p=>{m+=Number(String(p.total).replace(/\D/g,""))||0;["agua","crema","esp","coctel"].forEach(t=>lineas(p[t]).forEach(l=>{const x=l.match(/^(\d+)\s+(.*)/);if(x){tot[t+"|"+x[2]]=(tot[t+"|"+x[2]]||0)+ +x[1];u+= +x[1]}}))});
@@ -57,11 +57,11 @@ function pintar(){
   const tach=(p.tachados||"").split("|");
   let h="<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
   ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'><span class=bx>"+(tach.includes(t+x)?"✓":"")+"</span><span>"+esc(x)+"</span></div>").join("")});
-  if(DEMO)h+="<textarea class=nota rows=2 placeholder='📝 Nota (ej: pidió 10 de frutilla, mandé 5 de frutilla y 5 de pera)'>"+esc(p.nota||"")+"</textarea>";
+  h+="<textarea class=nota rows=2 placeholder='📝 Nota (ej: pidió 10 de frutilla, mandé 5 de frutilla y 5 de pera)'>"+esc(p.nota||"")+"</textarea>";
   h+="<div class=row><button style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
-  const na=c.querySelector(".nota");if(na)na.oninput=()=>{p.nota=na.value;guardar(p)};
+  const na=c.querySelector(".nota");if(na)na.onchange=()=>{p.nota=na.value;guardar(p)};
   c.querySelector("button").onclick=()=>{p.listo=!p.listo;guardar(p);pintar()};
   L.append(c)})}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
