@@ -15,6 +15,7 @@ button{background:#e91e8c;color:#fff;border:0;font-weight:bold}
 .it.t{text-decoration:line-through;color:#999}
 .it.t .bx{border-color:#999;color:#999}
 small{color:#666}
+.nota{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:10px;background:#fffbe6}
 #res{background:#fff;border-radius:14px;padding:12px;margin:12px 0}
 .row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}
 </style></head><body>
@@ -56,9 +57,11 @@ function pintar(){
   const tach=(p.tachados||"").split("|");
   let h="<b>"+esc(p.nombre)+"</b> <small>"+esc(p.hora.substring(11))+"</small><br><small>📞 "+esc(p.tel)+" · "+esc(p.recibe)+(p.barrio?" · "+esc(p.barrio)+", "+esc(p.calle)+" (entre "+esc(p.entre)+")":"")+"<br>"+esc(p.pago)+" · "+esc(p.combo)+" · $"+esc(p.total)+"</small>";
   ["agua","crema","esp","coctel"].forEach(t=>{const l=lineas(p[t]);if(l.length)h+="<div class=sec>"+TIT[t]+"</div>"+l.map(x=>"<div class='it"+(tach.includes(t+x)?" t":"")+"' data-k='"+esc(t+x)+"'><span class=bx>"+(tach.includes(t+x)?"✓":"")+"</span><span>"+esc(x)+"</span></div>").join("")});
+  if(DEMO)h+="<textarea class=nota rows=2 placeholder='📝 Nota (ej: pidió 10 de frutilla, mandé 5 de frutilla y 5 de pera)'>"+esc(p.nota||"")+"</textarea>";
   h+="<div class=row><button style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
+  const na=c.querySelector(".nota");if(na)na.oninput=()=>{p.nota=na.value;guardar(p)};
   c.querySelector("button").onclick=()=>{p.listo=!p.listo;guardar(p);pintar()};
   L.append(c)})}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
