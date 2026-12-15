@@ -16,6 +16,10 @@ button{background:#e91e8c;color:#fff;border:0;font-weight:bold}
 .it.t .bx{border-color:#999;color:#999}
 small{color:#666}
 .cf{background:#25a244;flex:1}
+.rej{flex:1;background:#fff;color:#c62828;border:1px solid #c62828}
+.si{background:#c62828}
+.no{background:#777}
+.rz{font-size:14px}
 .fe{flex:1}
 .nota{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:16px;padding:8px;border:1px solid #bbb;border-radius:10px;background:#fffbe6}
 #res{background:#fff;border-radius:14px;padding:12px;margin:12px 0}
@@ -62,6 +66,7 @@ function pintar(){
   h+="<textarea class=nota rows=2 placeholder='📝 Nota (ej: pidió 10 de frutilla, mandé 5 de frutilla y 5 de pera)'>"+esc(p.nota||"")+"</textarea>";
   h+="<div class=row><input type=date class=fe></div><div class=row><input type=number inputmode=numeric min=0 class=en placeholder='Costo de envío $ (opcional)'><button class=cf>📅 Confirmar fecha</button></div><small class=fm></small>";
   h+="<div class=row><button class=lis style='flex:1'>"+(p.listo?"↩ Reabrir":"✅ Pedido listo")+"</button></div>";
+  if(!DEMO||1)h+="<div class='row rz'><button class=rej>🗑 Rechazar pedido</button></div>";
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
   c.querySelector(".cf").onclick=()=>{const f=c.querySelector(".fe").value,m=c.querySelector(".fm");if(!f){m.textContent="Elige primero la fecha de entrega";return}m.textContent="";
@@ -70,6 +75,8 @@ function pintar(){
    const x="Hola "+p.nombre.split(" ")[0]+", te confirmamos que tu pedido de Heladitos Chetos será entregado el "+t+"."+(en?"\n\nPedido: "+$$(tp)+"\nEnvío: "+$$(en)+"\nTotal a pagar: "+$$(tp+en):"")+"\n\n¡Gracias por tu compra! 🍦";
    const l=document.createElement("a");l.href="https://wa.me/"+n+"?text="+encodeURIComponent(x);l.target="_blank";l.rel="noopener";document.body.append(l);l.click();l.remove()};
   const na=c.querySelector(".nota");if(na)na.onchange=()=>{p.nota=na.value;guardar(p)};
+  c.querySelector(".rej").onclick=()=>{const z=c.querySelector(".rz");z.innerHTML="<span style='flex:1;align-self:center'>¿Rechazar el pedido de "+esc(p.nombre)+"? Desaparece del consolidado.</span><button class=si>Sí, rechazar</button><button class=no>Cancelar</button>";
+   z.querySelector(".no").onclick=pintar;z.querySelector(".si").onclick=()=>{if(!DEMO)fetch(HOJA,{method:"POST",mode:"no-cors",body:JSON.stringify({k:"chetos-pedidos",accion:"rechazar",fila:p.fila})});datos=datos.filter(x=>x!==p);pintar()}};
   c.querySelector(".lis").onclick=()=>{p.listo=!p.listo;guardar(p);pintar()};
   L.append(c)})}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
