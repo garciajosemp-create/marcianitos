@@ -77,7 +77,11 @@ function pintar(){
   c.innerHTML=h;
   c.querySelectorAll(".it").forEach(e=>e.onclick=()=>{const k=e.dataset.k,s=new Set((p.tachados||"").split("|").filter(Boolean));s.has(k)?s.delete(k):s.add(k);p.tachados=[...s].join("|");guardar(p);pintar()});
   c.querySelector(".cf").onclick=()=>{const f=c.querySelector(".fe").value,m=c.querySelector(".fm");if(!f){m.textContent="Elige primero la fecha de entrega";return}m.textContent="";
-   const d=new Date(f+"T12:00:00"),t=d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});let n=String(p.tel).replace(/\D/g,"");if(n.length==9&&n[0]=="9")n="56"+n;
+   const d=new Date(f+"T12:00:00"),t=d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});let n=String(p.tel).replace(/\D/g,"");
+   if(n.startsWith("54")){const r=n.slice(2);if(r.length==10)n="549"+r}
+   else if(n.startsWith("56")&&n.length==11){}
+   else if(n.length==9&&n[0]=="9")n="56"+n;
+   else{n=n.replace(/^0+/,"");if(n.length==12){for(const i of [2,3,4])if(n.substr(i,2)=="15"){n=n.slice(0,i)+n.slice(i+2);break}}if(n.length==10)n="549"+n}
    const en=Number(c.querySelector(".en").value)||0,tp=Number(String(p.total).replace(/\D/g,""))||0,$$=v=>"$"+v.toLocaleString("es-CL");
    const x="Hola "+p.nombre.split(" ")[0]+", te confirmamos que tu pedido de Heladitos Chetos será entregado el "+t+"."+(en?"\n\nPedido: "+$$(tp)+"\nEnvío: "+$$(en)+"\nTotal a pagar: "+$$(tp+en):"")+"\n\n¿Confirmas la fecha de entrega?\nResponde *SI* para confirmar o *NO* si necesitas cambiarla.\n\n¡Gracias por tu compra! 🍦";
    p.fechaEnt=f;p.envio=en||"";p.confirmo=false;guardar(p);

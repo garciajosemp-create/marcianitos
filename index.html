@@ -24,7 +24,7 @@ input,select{width:100%;padding:14px;font-size:18px;border:2px solid #ddd;border
 <h2>1. ¿Qué quieres pedir?</h2><div id="combos"></div><h2>2. Elige tus sabores</h2><div id="tabs" style="display:flex;gap:6px"><button class="tab on" data-t="agua">💧 Agua</button><button class="tab" data-t="crema">🥛 Crema</button><button class="tab" data-t="esp">⭐ Especiales</button><button class="tab" data-t="coctel">🍹 Cóctel</button></div><div id="lista"></div>
 <h2>3. Tus datos</h2>
 <input id="nombre" placeholder="Nombre y apellido" autocomplete="name">
-<input id="tel" type="tel" placeholder="Tu teléfono" autocomplete="tel">
+<input id="tel" type="tel" placeholder="Tu teléfono (ej: 11 2345 6789)" autocomplete="tel">
 <select id="envio"><option value="">¿Cómo recibes tu pedido?</option><option value="dom">Entrega a domicilio (en mi zona)</option><option value="paq">Paquetería</option><option value="uber">Uber o Didi (yo lo pago)</option><option value="ret">Retiro en el domicilio de la vendedora</option></select>
 <div id="dirbox"><input id="barrio" placeholder="Barrio o sector">
 <input id="calle" placeholder="Calle y altura">
@@ -35,7 +35,7 @@ input,select{width:100%;padding:14px;font-size:18px;border:2px solid #ddd;border
 <select id="pago"><option value="">Forma de pago</option><option>Efectivo</option><option>Transferencia</option></select>
 <div id="total"></div><div style="font-size:12px;color:#666;margin:4px 0">🚚 El costo del envío no está incluido, se coordina aparte con usted según su zona.</div><div id="msg"></div>
 <button id="send">Enviar pedido por WhatsApp</button>
-<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 13</div></main>
+<div style="text-align:center;color:#aaa;font-size:12px;margin:20px 0">versión 14</div></main>
 <script>
 // === Datos tomados de las imágenes de la dueña ===
 const HOJA="https://script.google.com/macros/s/AKfycbwmHOEaxSnnUnJY3USHrfrSDrvehyO4g30L7QamJbrxZoym7IBdCkZ4pqX6oBk545cT/exec";const WHATSAPP="56966672336"; // número de prueba; cambiar por el de la vendedora al entregar
